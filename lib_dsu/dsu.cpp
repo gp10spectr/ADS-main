@@ -11,11 +11,11 @@ DSU::DSU(size_t s) {
   size = s;
   parent = new size_t[size];
   for (size_t i = 0; i < s; i++) {
-	parent[i] = i + 1;
+	  parent[i] = i + 1;
   }
   rank = new size_t[size];
   for (size_t i = 0; i < s; i++) {
-	rank[i] = 0;
+	  rank[i] = 0;
   }
 }
 
@@ -28,17 +28,23 @@ DSU::~DSU() noexcept {
 
 // make +1 method for returning rank for exact member???
 size_t DSU::find(size_t element) {
-  if (element > size || element == 0) {
-	throw std::out_of_range("out of size");
-  }
-  if (element == parent[element - 1]) {
-	return element;
-  }
-  size_t true_parent = find(parent[element - 1] + 1);
-  parent[element - 1] = true_parent - 1;
-  return true_parent;
+  if (element == 0 || element > size)
+    throw std::out_of_range("out of size");
+  size_t& p = parent[element - 1];
+  if (p == element)
+    return element;
+  p = find(p);
+  return p;
 }
 
 void DSU::uni(size_t first, size_t second) {
-
+  size_t rf = find(first);
+  size_t rs = find(second);
+  if (rf == rs)
+    return;
+  if (rank[rf - 1] < rank[rs - 1])
+    std::swap(rf, rs);
+  parent[rs - 1] = rf;
+  if (rank[rf - 1] == rank[rs - 1])
+    rank[rf - 1]++;
 }
