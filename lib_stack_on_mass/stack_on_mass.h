@@ -5,6 +5,7 @@
 
 #include <cstddef>
 #include <stdexcept>
+#include <utility>
 
 template <typename T>
 class TStack {
@@ -16,8 +17,11 @@ class TStack {
  public:
   explicit TStack(size_t);
   TStack(const TStack&);
+  TStack(TStack&&) noexcept;
   ~TStack();
 
+  TStack& operator=(const TStack&);
+  TStack& operator=(TStack&&) noexcept;
   void push(const T&);
   T pop();
   inline T& top();
@@ -45,8 +49,38 @@ TStack<T>::TStack(const TStack& other) {
 }
 
 template <typename T>
+TStack<T>::TStack(TStack&& other) noexcept {
+  _size = other._size;
+  _top = other._top;
+  _data = other._data;
+  other._data = nullptr;
+  other._size = 0;
+  other._top = -1;
+}
+
+template <typename T>
 TStack<T>::~TStack() {
   delete[] _data;
+}
+
+template <typename T>
+TStack<T>& TStack<T>::operator=(const TStack& other) {
+  if (this == &other) {
+    return (*this);
+  }
+  TStack cpy_of_other(other);
+  std::swap(_data, cpy_of_other._data);
+  std::swap(_size, cpy_of_other._size);
+  std::swap(_top, cpy_of_other._top);
+  return (*this);
+}
+
+template <typename T>
+TStack<T>& TStack<T>::operator=(TStack&& other) noexcept {
+  std::swap(_data, other._data);
+  std::swap(_size, other._size);
+  std::swap(_top, other._top);
+  return (*this);
 }
 
 template <typename T>

@@ -108,6 +108,8 @@ class List {
 
   List& operator=(const List&);
   List& operator=(List&&) noexcept;
+  bool operator==(const List&) const;
+  bool operator!=(const List&) const;
 
   void push_front(const T&);
   void push_back(const T&);
@@ -209,6 +211,22 @@ List<T>& List<T>::operator=(List&& other) noexcept {
   std::swap(head, other.head);
   std::swap(tail, other.tail);
   return (*this);
+}
+
+template <typename T>
+bool List<T>::operator==(const List& other) const {
+  if (size != other.size) {
+    return false;
+  }
+  for (auto it1 = begin(), it2 = other.begin(); it1 != end(); it1++, it2++)
+    if ((*it1) != (*it2))
+      return false;
+  return true;
+}
+
+template <typename T>
+bool List<T>::operator!=(const List& other) const {
+  return (!((*this) == other));
 }
 
 // head == nullptr?
